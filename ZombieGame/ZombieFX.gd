@@ -208,7 +208,7 @@ func scorch_mark(pos: Vector3, normal: Vector3):
 func _track_decal(node: Node3D):
 	_decal_queue.append(node)
 	while _decal_queue.size() > MAX_DECALS:
-		var old := _decal_queue.pop_front()
+		var old: Node3D = _decal_queue.pop_front()
 		if is_instance_valid(old):
 			old.queue_free()
 

@@ -135,7 +135,7 @@ func _on_weapon_changed(w: WeaponComponent):
 		return
 	var slots := _controller.weapon_slots
 	var index := slots.find(w)
-	hud.set_weapon(w.weapon_display_name, max(index, 0))
+	hud.set_weapon(w.weapon_display_name, maxi(index, 0))
 	hud.set_ammo(w.current_ammo, w.current_reserve_ammo, w.is_reloading)
 
 
@@ -176,7 +176,7 @@ func _pick_spawn_point() -> Node3D:
 	var best: Node3D = null
 	var best_dist := -1.0
 	for _i in range(3):
-		var candidate := spawn_points.pick_random()
+		var candidate: Node3D = spawn_points.pick_random()
 		var d := 0.0
 		if _player:
 			d = candidate.global_position.distance_to(_player.global_position)
@@ -218,7 +218,7 @@ func _on_player_died():
 		_controller.set_controls_enabled(false)
 	var mobile_controls := get_node_or_null("/root/MobileControls")
 	if mobile_controls and mobile_controls.has_method("set_gameplay_enabled"):
-		mobile_controls.set_gameplay_enabled(false)
+		mobile_controls.call("set_gameplay_enabled", false)
 	if hud:
 		hud.show_game_over(wave, kills)
 	_ambient.volume_db = -26.0

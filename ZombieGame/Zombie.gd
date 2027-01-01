@@ -94,7 +94,7 @@ func _ready():
 
 func setup(type_name: String, wave: int = 1):
 	zombie_type = type_name
-	var wave_scale := 1.0 + float(max(wave - 1, 0)) * 0.07
+	var wave_scale := 1.0 + float(maxi(wave - 1, 0)) * 0.07
 	match type_name:
 		"runner":
 			max_health = 62.0 * wave_scale
@@ -222,8 +222,8 @@ func _physics_process(delta: float):
 
 
 func _is_player_alive(player: Node) -> bool:
-	var combat := player.get_node_or_null("CombatSystem")
-	if combat and combat.get("is_dead") != null:
+	var combat := player.get_node_or_null("CombatSystem") as CombatSystem
+	if combat:
 		return !combat.is_dead
 	return !player.get_meta("dead", false)
 
@@ -234,7 +234,7 @@ func _has_line_of_sight(player_pos: Vector3) -> bool:
 	sight_ray.force_raycast_update()
 	if !sight_ray.is_colliding():
 		return true
-	var collider := sight_ray.get_collider()
+	var collider := sight_ray.get_collider() as Node
 	if collider and (collider == _target or collider.is_in_group("player")):
 		return true
 	return sight_ray.get_collision_point().distance_to(chest) < 0.9
@@ -288,7 +288,7 @@ func _perform_attack(player: Node, player_pos: Vector3, dist_to_player: float):
 	_attack_timer = attack_cooldown
 	if !player or dist_to_player > attack_range + 0.4 or !_is_player_alive(player):
 		return
-	var combat := player.get_node_or_null("CombatSystem")
+	var combat := player.get_node_or_null("CombatSystem") as CombatSystem
 	if combat and combat.has_method("damage"):
 		var hit_point := player_pos + Vector3(0.0, 1.2, 0.0)
 		combat.damage(attack_damage, multiplayer.get_unique_id(), hit_point, 0.0, "")

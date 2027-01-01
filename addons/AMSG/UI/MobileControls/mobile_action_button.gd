@@ -49,7 +49,7 @@ func _apply_style(pressed: bool) -> void:
 	sb.bg_color = Color(button_color.r, button_color.g, button_color.b, minf(button_color.a + 0.42, 0.95)) if pressed else button_color
 	sb.border_color = Color(1, 1, 1, 0.65)
 	sb.set_border_width_all(2)
-	var radius := int(min(size.x, size.y) / 2.0)
+	var radius := int(minf(size.x, size.y) / 2.0)
 	sb.set_corner_radius_all(radius)
 	_panel.add_theme_stylebox_override("panel", sb)
 

@@ -47,7 +47,7 @@ func _ready():
 
 func _is_touch_layout() -> bool:
 	var mc := get_node_or_null("/root/MobileControls")
-	return OS.has_feature("mobile") or DisplayServer.is_touchscreen_available() or (mc != null and mc.force_show)
+	return OS.has_feature("mobile") or DisplayServer.is_touchscreen_available() or (mc != null and mc.get("force_show") == true)
 
 
 ## On touch devices, move health/ammo to the upper edge so the lower screen
@@ -56,7 +56,7 @@ func _apply_touch_layout():
 	var bottom_left := get_node_or_null("BottomLeft") as VBoxContainer
 	var bottom_right := get_node_or_null("BottomRight") as VBoxContainer
 	if bottom_left:
-		var hint := bottom_left.get_node_or_null("HintLabel")
+		var hint := bottom_left.get_node_or_null("HintLabel") as Control
 		if hint:
 			hint.visible = false
 		bottom_left.anchor_top = 0.0

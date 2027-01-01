@@ -94,7 +94,7 @@ func _ready():
 
 func _process(delta):
 	if _fire_cooldown > 0.0:
-		_fire_cooldown = max(_fire_cooldown - delta, 0.0)
+		_fire_cooldown = maxf(_fire_cooldown - delta, 0.0)
 
 	if is_reloading:
 		_reload_time_left -= delta
@@ -148,7 +148,7 @@ func start_reload() -> bool:
 func _finish_reload():
 	is_reloading = false
 	var needed := magazine_size - current_ammo
-	var taken := min(needed, current_reserve_ammo)
+	var taken := mini(needed, current_reserve_ammo)
 	current_ammo += taken
 	current_reserve_ammo -= taken
 	ammo_changed.emit(current_ammo, current_reserve_ammo)
@@ -158,7 +158,7 @@ func _finish_reload():
 func _do_hitscan():
 	if !aim_raycast:
 		return
-	var player_root := get_tree().get_first_node_in_group("player")
+	var player_root := get_tree().get_first_node_in_group("player") as CharacterBody3D
 	var origin: Vector3 = aim_raycast.global_position
 	var basis: Basis = aim_raycast.global_transform.basis
 	var forward: Vector3 = -basis.z
@@ -172,7 +172,7 @@ func _do_hitscan():
 	var any_killed := false
 	var zone_reported := "body"
 
-	for i in range(max(pellets, 1)):
+	for i in range(maxi(pellets, 1)):
 		var dir := (forward + right * randf_range(-spread, spread) + up * randf_range(-spread, spread)).normalized()
 		var end := origin + dir * max_range
 		var query := PhysicsRayQueryParameters3D.create(origin, end, HIT_MASK, [player_root.get_rid()] if player_root else [])
@@ -186,12 +186,12 @@ func _do_hitscan():
 		if result.is_empty():
 			continue
 
-		var collider = result["collider"]
-		if !(collider is Node):
+		var collider := result["collider"] as Node
+		if !collider:
 			continue
 
 		var zone: String = collider.get_meta("hit_zone", "body")
-		var zombie_target = collider.get_meta("zombie", null)
+		var zombie_target := collider.get_meta("zombie", null) as Node
 		if zombie_target == null and collider.has_method("take_damage"):
 			zombie_target = collider
 
@@ -201,18 +201,19 @@ func _do_hitscan():
 			if dist > damage_falloff_start:
 				falloff = maxf(min_damage_ratio, 1.0 - (dist - damage_falloff_start) / maxf(max_range - damage_falloff_start, 1.0) * (1.0 - min_damage_ratio))
 			var final_damage: float = damage * falloff * (headshot_multiplier if zone == "head" else 1.0)
-			zombie_target.take_damage(final_damage, hit_point, dir, zone, player_root)
+			zombie_target.call("take_damage", final_damage, hit_point, dir, zone, player_root)
 			any_hit = true
 			if zone == "head":
 				any_headshot = true
 			if zombie_target.get("is_dead") == true:
 				any_killed = true
 			zone_reported = zone
-		elif collider.find_child("CombatSystem", true, false) is CombatSystem:
-			var combat := collider.find_child("CombatSystem", true, false)
-			combat.damage(damage * headshot_multiplier if zone == "head" else damage, multiplayer.get_unique_id(), hit_point, 0.0, "")
 		else:
-			FX.impact_sparks(hit_point, hit_normal)
+			var combat := collider.find_child("CombatSystem", true, false) as CombatSystem
+			if combat:
+				combat.damage(damage * headshot_multiplier if zone == "head" else damage, multiplayer.get_unique_id(), hit_point, 0.0, "")
+			else:
+				FX.impact_sparks(hit_point, hit_normal)
 
 	if any_hit:
 		hit_confirmed.emit(any_headshot, any_killed, zone_reported)
@@ -233,8 +234,8 @@ func _apply_recoil():
 	var player_root := get_tree().get_first_node_in_group("player")
 	if !player_root:
 		return
-	var camera_component = player_root.get_node_or_null("CameraComponent")
-	if camera_component and camera_component.has_method("add_recoil"):
+	var camera_component := player_root.get_node_or_null("CameraComponent") as CameraComponent
+	if camera_component:
 		camera_component.add_recoil(recoil_per_shot * randf_range(0.85, 1.15))
 
 
@@ -244,7 +245,7 @@ func _eject_casing():
 	var player_root := get_tree().get_first_node_in_group("player")
 	if !player_root:
 		return
-	var cam := player_root.get_node_or_null("SpringArm3D/Camera")
+	var cam := player_root.get_node_or_null("SpringArm3D/Camera") as Camera3D
 	var right := cam.global_transform.basis.x if cam else Vector3.RIGHT
 	var up := cam.global_transform.basis.y if cam else Vector3.UP
 	var pos: Vector3 = muzzle.global_position if muzzle else global_position
