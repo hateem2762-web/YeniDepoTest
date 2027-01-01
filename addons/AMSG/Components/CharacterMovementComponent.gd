@@ -254,10 +254,15 @@ func update_animations():
 	velocity_direction.get_node("CrouchIdle").animation = CrouchIdleAnim
 	velocity_direction.get_node("CrouchWalkingForward").animation = CrouchWalkAnim
 func update_character_movement():
+	# `pose_warping` is assigned through a deferred NodePath, so it can still be
+	# null while the `rotation_mode` / `gait` / `stance` setters run during script
+	# initialization. Guard the warping flags so spawning a character never
+	# errors; `_ready()` calls this again once every reference is resolved.
 	match rotation_mode:
 		Global.rotation_mode.velocity_direction:
 			tilt = false
-			pose_warping.orientation_warping_enable = false
+			if pose_warping:
+				pose_warping.orientation_warping_enable = false
 			match stance:
 				Global.stance.standing:
 					current_movement_data = velocity_direction_standing_data
@@ -267,7 +272,8 @@ func update_character_movement():
 					
 		Global.rotation_mode.looking_direction:
 			tilt = true
-			pose_warping.orientation_warping_enable = true
+			if pose_warping:
+				pose_warping.orientation_warping_enable = true
 			match stance:
 				Global.stance.standing:
 					current_movement_data = looking_direction_standing_data
@@ -276,7 +282,8 @@ func update_character_movement():
 					
 					
 		Global.rotation_mode.aiming:
-			pose_warping.orientation_warping_enable = true
+			if pose_warping:
+				pose_warping.orientation_warping_enable = true
 			match stance:
 				Global.stance.standing:
 					current_movement_data = aim_standing_data
@@ -323,8 +330,9 @@ var pose_warping_active : bool = true
 func _physics_process(delta):
 	set_movement_info()
 	apply_deacceleration()
-	pose_warping.stride_warping_enable = pose_warping_active
-	pose_warping.slope_warping_enable = pose_warping_active
+	if pose_warping:
+		pose_warping.stride_warping_enable = pose_warping_active
+		pose_warping.slope_warping_enable = pose_warping_active
 	#Debug()
 	#
 	aim_rate_h = abs((camera_root.HObject.rotation.y - previous_aim_rate_h) / delta)
@@ -344,9 +352,11 @@ func _physics_process(delta):
 									smooth_character_rotation(actual_velocity,calc_grounded_rotation_rate(),delta)
 							Global.rotation_mode.looking_direction:
 								if gait != Global.gait.sprinting:
-									pose_warping.orientation_warping_enable = true
+									if pose_warping:
+										pose_warping.orientation_warping_enable = true
 								else:
-									pose_warping.orientation_warping_enable = false
+									if pose_warping:
+										pose_warping.orientation_warping_enable = false
 								if (is_moving and input_is_moving) or (actual_velocity * Vector3(1.0,0.0,1.0)).length() > 0.5:
 									smooth_character_rotation(-camera_root.HObject.transform.basis.z if gait != Global.gait.sprinting else actual_velocity,calc_grounded_rotation_rate(),delta)
 								rotate_in_place_check()
