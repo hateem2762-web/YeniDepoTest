@@ -254,6 +254,8 @@ func update_animations():
 	velocity_direction.get_node("CrouchIdle").animation = CrouchIdleAnim
 	velocity_direction.get_node("CrouchWalkingForward").animation = CrouchWalkAnim
 func update_character_movement():
+	if not is_node_ready():
+		return
 	match rotation_mode:
 		Global.rotation_mode.velocity_direction:
 			tilt = false
