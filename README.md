@@ -84,3 +84,36 @@ https://youtube.com/playlist?list=PLdcL5aF8ZcJvCyqWeCBYVGKbQgrQngen3) .
 (L) Flashlight
 
 (G) To toggle High graphics : SDFGI (Global illumination),SSIL, SSAO,SSR,Glow
+
+---
+
+# Zombi İstilası / Zombie Survival Mode
+
+The main scene (`MovementTestMap.tscn`) is now a playable zombie survival wave shooter built on the AMSG movement system. Launch the project in Godot 4.7 and you are dropped straight into the arena (no test menu).
+
+## What was added (`ZombieGame/`)
+- **Zombies (`Zombie.tscn`, `Zombie.gd`)**: shamblers, runners and brutes with procedural shambling animation, sight/whisker obstacle sensing, gunshot hearing, melee claw attacks, stagger reactions and separate **head / body hitboxes**.
+- **Realistic gunplay (`WeaponComponent.gd`)**: hitscan ballistics with spread, damage falloff, per-weapon headshot multipliers, tracers, muzzle flashes, ejected brass casings, bullet impacts, blood spray + blood splatter marks, and recoil. Gunshots attract nearby zombies.
+- **Three weapons**: `[1]` M9 Pistol, `[2]` M870 Shotgun (8 pellets), `[3]` M4 Carbine (full auto).
+- **Ragdoll deaths (`ZombieCorpse.tscn`)**: killed zombies collapse into rigid-body parts with ballistic impulse (headshots snap the head back).
+- **Waves & HUD (`ZombieDirector.gd`, `ZombieHUD.tscn`)**: escalating waves, intermissions, health/ammo/wave/kill display, dynamic crosshair, hitmarkers, damage vignette, game over screen.
+- **Procedural audio (`SoundLib.gd`)** and **effects (`ZombieFX.gd`)** autoloads: synthesized gunshots, reload clicks, flesh/headshot impacts, zombie growls and horror ambience — no external assets needed.
+
+## Zombie mode controls
+| Key | Action |
+| --- | --- |
+| `W A S D` | Move |
+| `Shift` | Run / Sprint |
+| `Mouse` | Look |
+| `Left Click` | Fire |
+| `Right Click` | Aim down sights |
+| `R` | Reload |
+| `1 / 2 / 3` | Switch weapon (Pistol / Shotgun / Rifle) |
+| `F` | Interact (light switch) |
+| `L` | Flashlight |
+| `C` | Camera angle / first-third person |
+| `F1 / F2` | Toggle 3D / 2D debug draw |
+| `R` (on death) | Restart |
+
+## Mobil idarəetmə / Mobile touch controls
+Mobile cihazlarda (və ya toxunma ekranlı kompüterdə) `MobileControls` avtoload-u avtomatik aktivləşir: sol tərəfdə virtual joystick, sağ tərəfdə baxış sahəsi, aşağıda `ATƏŞ`, `NİŞAN`, `DOLDUR`, `1/2/3` silah düymələri, yuxarıda isə `QAÇ`, `İŞIQ`, `KAM`, `DAYAN` düymələri görünür. Öləndə mobil düymələr gizlənir və "YENİDƏN BAŞLA" düyməsi toxunma ilə basıla bilir. Kompüterdə sınaq üçün `mobile_controls.gd`-də `force_show = true` edin (`addons/AMSG/UI/MobileControls/README.md`-yə baxın).

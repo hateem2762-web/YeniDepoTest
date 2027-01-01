@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3 uid="uid://mpaxkxn0fdto"]
+[gd_scene load_steps=16 format=3 uid="uid://mpaxkxn0fdto"]
 
 [ext_resource type="Environment" uid="uid://cfsln575lgopi" path="res://AMSG_Examples/Maps/default_env.tres" id="1_7h7du"]
 [ext_resource type="Script" path="res://AMSG_Examples/Maps/LevelManager.gd" id="1_rvsng"]
@@ -6,6 +6,8 @@
 [ext_resource type="Material" uid="uid://bf6te7t23qtp3" path="res://AMSG_Examples/Maps/GridMat.tres" id="3_27oba"]
 [ext_resource type="Script" path="res://addons/AMSG/Interactable/Light/InteractableLight.gd" id="4_kyyln"]
 [ext_resource type="PackedScene" uid="uid://f1hgkwi56ss6" path="res://AMSG_Examples/3DObjects/Apple/Apple.tscn" id="6_aiuj0"]
+[ext_resource type="Script" path="res://ZombieGame/ZombieDirector.gd" id="7_zdir"]
+[ext_resource type="PackedScene" path="res://ZombieGame/ZombieHUD.tscn" id="8_zhud"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_2afi4"]
 
@@ -24,6 +26,8 @@ points = PackedVector3Array(1, 1, 1, 1, 1, -1, -1, 1, 1, 1, -1, 1, 1, -1, -1, -1
 
 [node name="Node" type="Node" node_paths=PackedStringArray("spawn_locations")]
 script = ExtResource("1_rvsng")
+enable_testing = false
+auto_start_singleplayer = true
 spawn_locations = [NodePath("PlayerSpawnLocation")]
 
 [node name="PlayerSpawnLocation" parent="." instance=ExtResource("2_0g8sc")]
@@ -92,11 +96,15 @@ material = ExtResource("3_27oba")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.998819, 0.0194639, 0.0445193, -0.0467522, 0.634491, 0.771515, -0.0132304, -0.772685, 0.634652, -0.531392, 8.38026, -2.80088)
-layers = 0
+light_color = Color(0.45, 0.56, 0.68, 1)
+light_energy = 0.35
 shadow_enabled = true
 
 [node name="SpotLight3D" type="SpotLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, -0.996865, 0.0791203, 0, -0.0791203, -0.996865, 0.789293, 2.01648, 14.7671)
+light_color = Color(1, 0.72, 0.42, 1)
+light_energy = 9.0
+spot_angle = 1.15
 
 [node name="Stairs" type="Node3D" parent="."]
 
@@ -283,7 +291,8 @@ mesh = SubResource("SphereMesh_frhet")
 [node name="Label3D" type="Label3D" parent="."]
 transform = Transform3D(-1, 0, 8.74228e-08, 0, 1, 0, -8.74228e-08, 0, -1, 0.873827, 3.49466, 16.8514)
 pixel_size = 0.008
-text = "Look at the red box and press F to switch the light"
+text = "ZOMBİ İSTİLASI — Baş atışları ölümcüldür! 1/2/3: silah  •  R: doldur  •  F: işıq"
+modulate = Color(0.9, 0.3, 0.25, 1)
 
 [node name="CSGSphere3D" type="CSGSphere3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.32753, 0.0729122, -7.36135)
@@ -291,3 +300,48 @@ use_collision = true
 radius = 2.09949
 radial_segments = 32
 rings = 32
+
+[node name="EmergencyLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 3.6, 2.9)
+light_color = Color(1, 0.16, 0.1, 1)
+light_energy = 3.5
+omni_range = 12.0
+
+[node name="BackLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.0, 3.4, -14.0)
+light_color = Color(0.28, 0.55, 0.75, 1)
+light_energy = 2.5
+omni_range = 14.0
+
+[node name="ZombieDirector" type="Node" parent="." node_paths=PackedStringArray("hud", "spawn_points")]
+script = ExtResource("7_zdir")
+hud = NodePath("HUD")
+spawn_points = [NodePath("SpawnPoints/Spawn1"), NodePath("SpawnPoints/Spawn2"), NodePath("SpawnPoints/Spawn3"), NodePath("SpawnPoints/Spawn4"), NodePath("SpawnPoints/Spawn5"), NodePath("SpawnPoints/Spawn6"), NodePath("SpawnPoints/Spawn7"), NodePath("SpawnPoints/Spawn8")]
+
+[node name="HUD" parent="ZombieDirector" instance=ExtResource("8_zhud")]
+
+[node name="SpawnPoints" type="Node3D" parent="ZombieDirector"]
+
+[node name="Spawn1" type="Marker3D" parent="ZombieDirector/SpawnPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.5, 1.58, -19.0)
+
+[node name="Spawn2" type="Marker3D" parent="ZombieDirector/SpawnPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 1.58, -19.5)
+
+[node name="Spawn3" type="Marker3D" parent="ZombieDirector/SpawnPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5, 1.58, -19.0)
+
+[node name="Spawn4" type="Marker3D" parent="ZombieDirector/SpawnPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5, 1.58, 2.9)
+
+[node name="Spawn5" type="Marker3D" parent="ZombieDirector/SpawnPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5, 1.58, 24.5)
+
+[node name="Spawn6" type="Marker3D" parent="ZombieDirector/SpawnPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 1.58, 25.0)
+
+[node name="Spawn7" type="Marker3D" parent="ZombieDirector/SpawnPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.5, 1.58, 24.5)
+
+[node name="Spawn8" type="Marker3D" parent="ZombieDirector/SpawnPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.5, 1.58, 2.9)

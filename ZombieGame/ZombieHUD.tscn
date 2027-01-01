@@ -1,0 +1,351 @@
+[gd_scene load_steps=6 format=3 uid="uid://z0mb13h0d0001"]
+
+[ext_resource type="Script" path="res://ZombieGame/ZombieHUD.gd" id="1_hud"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_topbar"]
+bg_color = Color(0.02, 0.02, 0.03, 0.55)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_health_bg"]
+bg_color = Color(0.12, 0.02, 0.02, 0.85)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.45, 0.12, 0.1, 0.9)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_health_fill"]
+bg_color = Color(0.72, 0.09, 0.08, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.05, 0.04, 0.045, 0.94)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.5, 0.09, 0.08, 1)
+content_margin_left = 40.0
+content_margin_top = 36.0
+content_margin_right = 40.0
+content_margin_bottom = 36.0
+
+[node name="ZombieHUD" type="CanvasLayer"]
+script = ExtResource("1_hud")
+
+[node name="DamageVignette" type="ColorRect" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.55, 0.015, 0.015, 1)
+
+[node name="TopBarBG" type="ColorRect" parent="."]
+layout_mode = 3
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 62.0
+grow_horizontal = 2
+mouse_filter = 2
+color = Color(0.01, 0.01, 0.015, 0.55)
+
+[node name="KillsLabel" type="Label" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 32.0
+offset_top = 14.0
+offset_right = 380.0
+offset_bottom = 52.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.92, 0.86, 0.78, 1)
+theme_override_constants/outline_size = 4
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
+theme_override_font_sizes/font_size = 28
+text = "ÖLDÜRÜLƏN: 0"
+
+[node name="WaveLabel" type="Label" parent="."]
+layout_mode = 3
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 10.0
+offset_bottom = 56.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.95, 0.25, 0.18, 1)
+theme_override_constants/outline_size = 5
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.95)
+theme_override_font_sizes/font_size = 40
+text = "DALĞA 1"
+horizontal_alignment = 1
+
+[node name="ZombiesLabel" type="Label" parent="."]
+layout_mode = 3
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -380.0
+offset_top = 14.0
+offset_right = -32.0
+offset_bottom = 52.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.92, 0.86, 0.78, 1)
+theme_override_constants/outline_size = 4
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
+theme_override_font_sizes/font_size = 28
+text = "ZOMBİLƏR: 0"
+horizontal_alignment = 2
+
+[node name="Crosshair" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Top" type="ColorRect" parent="Crosshair"]
+layout_mode = 0
+offset_right = 2.0
+offset_bottom = 11.0
+mouse_filter = 2
+color = Color(0.95, 0.95, 0.92, 0.9)
+
+[node name="Bottom" type="ColorRect" parent="Crosshair"]
+layout_mode = 0
+offset_right = 2.0
+offset_bottom = 11.0
+mouse_filter = 2
+color = Color(0.95, 0.95, 0.92, 0.9)
+
+[node name="Left" type="ColorRect" parent="Crosshair"]
+layout_mode = 0
+offset_right = 11.0
+offset_bottom = 2.0
+mouse_filter = 2
+color = Color(0.95, 0.95, 0.92, 0.9)
+
+[node name="Right" type="ColorRect" parent="Crosshair"]
+layout_mode = 0
+offset_right = 11.0
+offset_bottom = 2.0
+mouse_filter = 2
+color = Color(0.95, 0.95, 0.92, 0.9)
+
+[node name="Dot" type="ColorRect" parent="Crosshair"]
+layout_mode = 0
+offset_right = 2.0
+offset_bottom = 2.0
+mouse_filter = 2
+color = Color(1, 0.2, 0.15, 0.95)
+
+[node name="Hitmarker" type="Control" parent="Crosshair"]
+visible = false
+layout_mode = 0
+offset_right = 32.0
+offset_bottom = 32.0
+pivot_offset = Vector2(16, 16)
+rotation = 0.785398
+mouse_filter = 2
+
+[node name="Top" type="ColorRect" parent="Crosshair/Hitmarker"]
+layout_mode = 0
+offset_left = 15.0
+offset_right = 17.0
+offset_bottom = 9.0
+mouse_filter = 2
+color = Color(1, 1, 1, 1)
+
+[node name="Bottom" type="ColorRect" parent="Crosshair/Hitmarker"]
+layout_mode = 0
+offset_left = 15.0
+offset_top = 23.0
+offset_right = 17.0
+offset_bottom = 32.0
+mouse_filter = 2
+color = Color(1, 1, 1, 1)
+
+[node name="Left" type="ColorRect" parent="Crosshair/Hitmarker"]
+layout_mode = 0
+offset_top = 15.0
+offset_right = 9.0
+offset_bottom = 17.0
+mouse_filter = 2
+color = Color(1, 1, 1, 1)
+
+[node name="Right" type="ColorRect" parent="Crosshair/Hitmarker"]
+layout_mode = 0
+offset_left = 23.0
+offset_top = 15.0
+offset_right = 32.0
+offset_bottom = 17.0
+mouse_filter = 2
+color = Color(1, 1, 1, 1)
+
+[node name="Announcement" type="Label" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 12
+anchor_top = 0.22
+anchor_right = 1.0
+anchor_bottom = 0.22
+offset_top = -40.0
+offset_bottom = 40.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.97, 0.93, 0.85, 1)
+theme_override_constants/outline_size = 8
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.95)
+theme_override_font_sizes/font_size = 58
+text = "DALĞA 1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BottomLeft" type="VBoxContainer" parent="."]
+layout_mode = 3
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 34.0
+offset_top = -138.0
+offset_right = 430.0
+offset_bottom = -26.0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="HealthLabel" type="Label" parent="BottomLeft"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.95, 0.9, 0.86, 1)
+theme_override_constants/outline_size = 4
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
+theme_override_font_sizes/font_size = 26
+text = "CAN  100 / 100"
+
+[node name="HealthBar" type="ProgressBar" parent="BottomLeft"]
+custom_minimum_size = Vector2(360, 22)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_health_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_health_fill")
+max_value = 100.0
+value = 100.0
+show_percentage = false
+
+[node name="HintLabel" type="Label" parent="BottomLeft"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.75, 0.72, 0.68, 0.8)
+theme_override_constants/outline_size = 3
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
+theme_override_font_sizes/font_size = 16
+text = "WASD Hərəkət  •  Shift Qaç  •  Sol Klik Atəş  •  Sağ Klik Nişan  •  R Doldur  •  1/2/3 Silah"
+
+[node name="BottomRight" type="VBoxContainer" parent="."]
+layout_mode = 3
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -460.0
+offset_top = -160.0
+offset_right = -34.0
+offset_bottom = -26.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="WeaponLabel" type="Label" parent="BottomRight"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.8, 0.75, 0.68, 1)
+theme_override_constants/outline_size = 4
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
+theme_override_font_sizes/font_size = 22
+text = "M9 PISTOL"
+horizontal_alignment = 2
+
+[node name="AmmoLabel" type="Label" parent="BottomRight"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.95, 0.95, 0.92, 1)
+theme_override_constants/outline_size = 5
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.95)
+theme_override_font_sizes/font_size = 52
+text = "12 / 72"
+horizontal_alignment = 2
+
+[node name="SlotsLabel" type="Label" parent="BottomRight"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.72, 0.7, 0.66, 0.9)
+theme_override_constants/outline_size = 3
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
+theme_override_font_sizes/font_size = 17
+text = "[1] ▸ TABANÇA   [2] TÜFƏNG   [3] AVTOMAT"
+horizontal_alignment = 2
+
+[node name="GameOver" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Backdrop" type="ColorRect" parent="GameOver"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.08, 0.0, 0.0, 0.82)
+
+[node name="Panel" type="PanelContainer" parent="GameOver"]
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -310.0
+offset_top = -170.0
+offset_right = 310.0
+offset_bottom = 170.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="VBox" type="VBoxContainer" parent="GameOver/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 22
+
+[node name="Title" type="Label" parent="GameOver/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.12, 0.1, 1)
+theme_override_constants/outline_size = 5
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
+theme_override_font_sizes/font_size = 72
+text = "ÖLDÜN"
+horizontal_alignment = 1
+
+[node name="StatsLabel" type="Label" parent="GameOver/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.88, 0.82, 1)
+theme_override_font_sizes/font_size = 24
+text = "0 dalğaya qədər yaşadın   •   0 zombi öldürdün"
+horizontal_alignment = 1
+
+[node name="RestartButton" type="Button" parent="GameOver/Panel/VBox"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "YENİDƏN BAŞLA  [R]"

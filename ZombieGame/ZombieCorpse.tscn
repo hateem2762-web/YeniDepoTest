@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://z0mb13c0rp5e01"]
+
+[ext_resource type="Script" path="res://ZombieGame/ZombieCorpse.gd" id="1_corpse"]
+
+[node name="ZombieCorpse" type="Node3D"]
+script = ExtResource("1_corpse")

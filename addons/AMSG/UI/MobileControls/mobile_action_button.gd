@@ -12,6 +12,8 @@ class_name MobileActionButton
 @export var action_name : String = ""
 ## Text shown on the button (keep it short, e.g. "JUMP").
 @export var label_text : String = ""
+## Base tint of the button; released / pressed states are derived from it.
+@export var button_color : Color = Color(1, 1, 1, 0.18)
 
 var touch_index := -1
 var _panel : Panel
@@ -44,8 +46,8 @@ func _apply_style(pressed: bool) -> void:
 	if _panel == null:
 		return
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(1, 1, 1, 0.38) if pressed else Color(1, 1, 1, 0.15)
-	sb.border_color = Color(1, 1, 1, 0.6)
+	sb.bg_color = Color(button_color.r, button_color.g, button_color.b, minf(button_color.a + 0.42, 0.95)) if pressed else button_color
+	sb.border_color = Color(1, 1, 1, 0.65)
 	sb.set_border_width_all(2)
 	var radius := int(min(size.x, size.y) / 2.0)
 	sb.set_corner_radius_all(radius)
@@ -55,6 +57,14 @@ func _apply_style(pressed: bool) -> void:
 ## Call this after changing .size at runtime so the circle radius stays correct.
 func refresh_style() -> void:
 	_apply_style(touch_index != -1)
+
+
+## Release a held button (e.g. when the player dies or controls are hidden).
+func force_release() -> void:
+	if touch_index != -1:
+		touch_index = -1
+		_send_action(false)
+		_apply_style(false)
 
 
 func _input(event: InputEvent) -> void:

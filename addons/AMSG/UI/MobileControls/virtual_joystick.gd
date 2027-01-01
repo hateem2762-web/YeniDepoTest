@@ -51,7 +51,7 @@ func _style(p: Panel, color: Color, sz: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not visible:
+	if not is_visible_in_tree():
 		return
 
 	if event is InputEventScreenTouch:
@@ -115,6 +115,10 @@ func _release_axes() -> void:
 	_axis(action_down, 0.0)
 	_axis(action_left, 0.0)
 	_axis(action_right, 0.0)
+
+
+func force_release() -> void:
+	_reset()
 
 
 func _reset() -> void:

@@ -7,7 +7,9 @@ class_name MobileTouchLook
 ## in its _input(), so this makes touch-look work with zero changes to the
 ## existing PC camera code.
 
-var sensitivity := 3.0
+## Drag-to-look multiplier (PlayerController applies its own mouse_sensitivity
+## on top; 1.0 gives comfortable touch turning without overshooting).
+@export var sensitivity := 1.0
 
 var _touch_index := -1
 
@@ -16,8 +18,12 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
+func force_release() -> void:
+	_touch_index = -1
+
+
 func _input(event: InputEvent) -> void:
-	if not visible:
+	if not is_visible_in_tree():
 		return
 
 	if event is InputEventScreenTouch:

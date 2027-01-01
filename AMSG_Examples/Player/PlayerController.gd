@@ -11,7 +11,12 @@ class_name PlayerController
 @export var character_component : PlayerGameplayComponent
 @export var networking : PlayerNetworkingComponent
 @export var weapon_component : WeaponComponent
+## All weapons carried by the player (1 = pistol, 2 = shotgun, 3 = rifle).
+@export var weapon_slots : Array[WeaponComponent] = []
 
+signal weapon_switched(weapon: WeaponComponent)
+
+var current_weapon : WeaponComponent
 var controls_the_possessed_character:bool=false
 var peer_id:int
 var inputs :int
@@ -32,10 +37,49 @@ var direction := Vector3.ZERO
 
 
 func _ready():
+	SoundLib.build_all()
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
-	
-	possess_character(character_component,true)
 
+	possess_character(character_component,true)
+	_init_weapons()
+
+
+func _init_weapons():
+	if weapon_slots.is_empty() and weapon_component:
+		weapon_slots.append(weapon_component)
+	for i in range(weapon_slots.size()):
+		var w := weapon_slots[i]
+		if w == null:
+			continue
+		w.visible = (i == 0)
+		if i > 0:
+			w.process_mode = Node.PROCESS_MODE_DISABLED
+	if !weapon_slots.is_empty():
+		_switch_weapon(0)
+
+
+func _switch_weapon(index: int):
+	if index < 0 or index >= weapon_slots.size():
+		return
+	var next_weapon := weapon_slots[index]
+	if next_weapon == null or next_weapon == current_weapon:
+		return
+	if current_weapon:
+		current_weapon.visible = false
+		current_weapon.process_mode = Node.PROCESS_MODE_DISABLED
+	current_weapon = next_weapon
+	weapon_component = current_weapon
+	current_weapon.visible = true
+	current_weapon.process_mode = Node.PROCESS_MODE_INHERIT
+	weapon_switched.emit(current_weapon)
+
+
+func set_controls_enabled(enabled: bool):
+	controls_the_possessed_character = enabled
+	if enabled:
+		Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+	else:
+		Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 
 
 func possess_character(p_character_component:CharacterMovementComponent,control:bool):
@@ -47,7 +91,7 @@ func possess_character(p_character_component:CharacterMovementComponent,control:
 
 
 func _physics_process(delta):
-	if !networking.is_local_authority():
+	if !networking.is_local_authority() or !controls_the_possessed_character:
 		return
 	
 	if lock_system != null && lock_system.is_locked:
@@ -115,12 +159,12 @@ func _physics_process(delta):
 		if character_component.rotation_mode == Global.rotation_mode.aiming:
 			character_component.rotation_mode = previous_rotation_mode
 	#------------------ Weapon (Fire / Reload) ------------------#
-	if weapon_component:
-		var wants_to_fire := Input.is_action_pressed("fire") if weapon_component.full_auto else Input.is_action_just_pressed("fire")
+	if current_weapon:
+		var wants_to_fire := Input.is_action_pressed("fire") if current_weapon.full_auto else Input.is_action_just_pressed("fire")
 		if wants_to_fire:
-			weapon_component.try_fire()
+			current_weapon.try_fire()
 		if Input.is_action_just_pressed("reload"):
-			weapon_component.start_reload()
+			current_weapon.start_reload()
 	#------------------ Jump ------------------#
 	# Jump feature disabled: no button/key calls character_component.jump()
 	# anymore. Left as a comment (not deleted) so nothing in the movement
@@ -139,15 +183,29 @@ func _physics_process(delta):
 var view_changed_recently = false
 func _input(event):
 	if !Engine.is_editor_hint():
-		if Input.is_key_pressed(KEY_1):
-			DebugDraw3D.debug_enabled = !DebugDraw3D.debug_enabled
-		if Input.is_key_pressed(KEY_2):
-			DebugDraw2D.debug_enabled = !DebugDraw2D.debug_enabled
-		#if Input.is_key_pressed(KEY_3):
-			#DebugDrawManager.debug_enabled = !DebugDrawManager.debug_enabled
+		# Action-based weapon switching works for both keyboard keys and the
+		# on-screen mobile weapon buttons (which dispatch InputEventAction).
+		if event.is_action_pressed("weapon_1"):
+			_switch_weapon(0)
+		elif event.is_action_pressed("weapon_2"):
+			_switch_weapon(1)
+		elif event.is_action_pressed("weapon_3"):
+			_switch_weapon(2)
+		elif event.is_action_pressed("weapon_next") and weapon_slots.size() > 1:
+			var next_idx := (weapon_slots.find(current_weapon) + 1) % weapon_slots.size()
+			_switch_weapon(next_idx)
+		elif event.is_action_pressed("weapon_prev") and weapon_slots.size() > 1:
+			var prev_idx := (weapon_slots.find(current_weapon) - 1 + weapon_slots.size()) % weapon_slots.size()
+			_switch_weapon(prev_idx)
+		if event is InputEventKey and event.pressed and !event.echo:
+			match event.keycode:
+				KEY_F1:
+					DebugDraw3D.debug_enabled = !DebugDraw3D.debug_enabled
+				KEY_F2:
+					DebugDraw2D.debug_enabled = !DebugDraw2D.debug_enabled
 
 	if event is InputEventMouseMotion:
-		if !character_component or !controls_the_possessed_character:
+		if !networking.is_local_authority() or !character_component or !controls_the_possessed_character:
 			return
 		character_component.camera_root.camera_h += -event.relative.x * mouse_sensitivity
 		character_component.camera_root.camera_v += -event.relative.y * mouse_sensitivity
@@ -182,7 +240,7 @@ func _input(event):
 				if character_component.camera_root.view_mode == Global.view_mode.first_person:
 					character_component.camera_root.view_mode = Global.view_mode.third_person
 					
-	if(Input.is_action_pressed("pause")):
+	if event.is_action_pressed("pause"):
 		if(lock_system.contains_lock("pauseGame")):
 			lock_system.remove_lock("pauseGame")
 		else:

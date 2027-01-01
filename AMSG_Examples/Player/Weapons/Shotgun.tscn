@@ -1,0 +1,105 @@
+[gd_scene load_steps=11 format=3 uid="uid://sh0tg0un0000a"]
+
+[ext_resource type="Script" path="res://addons/AMSG/Components/WeaponComponent/WeaponComponent.gd" id="1_weapon"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_receiver"]
+size = Vector3(0.06, 0.085, 0.34)
+
+[sub_resource type="BoxMesh" id="BoxMesh_stock"]
+size = Vector3(0.052, 0.11, 0.28)
+
+[sub_resource type="BoxMesh" id="BoxMesh_forend"]
+size = Vector3(0.065, 0.065, 0.22)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_barrel"]
+top_radius = 0.018
+bottom_radius = 0.02
+height = 0.62
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_tube"]
+top_radius = 0.013
+bottom_radius = 0.013
+height = 0.58
+
+[sub_resource type="SphereMesh" id="SphereMesh_flash"]
+radius = 0.06
+height = 0.12
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_steel"]
+albedo_color = Color(0.08, 0.085, 0.095, 1)
+metallic = 0.8
+roughness = 0.35
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wood"]
+albedo_color = Color(0.22, 0.12, 0.06, 1)
+roughness = 0.7
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_body"]
+size = Vector3(0.06, 0.1, 0.6)
+
+[node name="Shotgun" type="Node3D" node_paths=PackedStringArray("muzzle", "muzzle_flash", "audio_player")]
+script = ExtResource("1_weapon")
+magazine_size = 6
+starting_reserve_ammo = 36
+reload_time = 2.2
+fire_rate = 0.82
+damage = 15.0
+pellets = 8
+spread_degrees = 4.8
+headshot_multiplier = 1.8
+max_range = 32.0
+damage_falloff_start = 5.0
+min_damage_ratio = 0.22
+recoil_per_shot = 0.095
+noise_radius = 44.0
+weapon_display_name = "M870 SHOTGUN"
+sound_shot = "shotgun"
+muzzle = NodePath("Muzzle")
+muzzle_flash = NodePath("Muzzle/MuzzleFlash")
+audio_player = NodePath("ShotAudio")
+
+[node name="Receiver" type="MeshInstance3D" parent="."]
+mesh = SubResource("BoxMesh_receiver")
+surface_material_override/0 = SubResource("StandardMaterial3D_steel")
+
+[node name="Stock" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.94, -0.342, 0, 0.342, 0.94, 0, -0.045, 0.27)
+mesh = SubResource("BoxMesh_stock")
+surface_material_override/0 = SubResource("StandardMaterial3D_wood")
+
+[node name="Forend" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, -0.24)
+mesh = SubResource("BoxMesh_forend")
+surface_material_override/0 = SubResource("StandardMaterial3D_wood")
+
+[node name="Barrel" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.02, -0.46)
+mesh = SubResource("CylinderMesh_barrel")
+surface_material_override/0 = SubResource("StandardMaterial3D_steel")
+
+[node name="MagTube" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, -0.02, -0.44)
+mesh = SubResource("CylinderMesh_tube")
+surface_material_override/0 = SubResource("StandardMaterial3D_steel")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+disabled = true
+shape = SubResource("BoxShape3D_body")
+
+[node name="Muzzle" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -0.77)
+
+[node name="MuzzleFlash" type="Node3D" parent="Muzzle"]
+visible = false
+
+[node name="FlashLight" type="OmniLight3D" parent="Muzzle/MuzzleFlash"]
+light_color = Color(1, 0.68, 0.3, 1)
+light_energy = 14.0
+omni_range = 3.0
+
+[node name="FlashMesh" type="MeshInstance3D" parent="Muzzle/MuzzleFlash"]
+mesh = SubResource("SphereMesh_flash")
+
+[node name="ShotAudio" type="AudioStreamPlayer3D" parent="."]
+unit_size = 4.5
+max_distance = 75.0

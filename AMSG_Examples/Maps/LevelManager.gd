@@ -7,6 +7,8 @@ class_name LevelManager
 ## It will show a network connection UI and allow you to spawn a test player character.
 ## Should be disabled if you have a main manu that will handle player connection, level and player spawning.
 @export var enable_testing : bool = true
+## When testing UI is disabled, immediately drop the player into singleplayer.
+@export var auto_start_singleplayer : bool = false
 ## The test player character that is going to be spawned 
 @export var player_character = preload("res://AMSG_Examples/Player/Player.tscn")
 @export var testing_ui = preload("res://AMSG_Examples/UI/test_ui.tscn")
@@ -42,6 +44,8 @@ func _enter_tree():
 		spawned_test_ui.single_player_button.connect("pressed", _on_singleplayer_pressed)
 		spawned_test_ui.main_menu_button.connect("pressed", _on_main_menu_pressed)
 		spawned_test_ui.ip_textbox.connect("text_changed", _on_ip_address_text_changed)
+	elif auto_start_singleplayer:
+		call_deferred("_on_singleplayer_pressed")
 
 func _on_server_pressed():
 	is_the_server_a_player = true
@@ -64,10 +68,11 @@ func _on_singleplayer_pressed():
 	
 
 func _on_main_menu_pressed():
-	spawned_test_ui.listen_server_button.visible = true
-	spawned_test_ui.d_server_button.visible = true
-	spawned_test_ui.client_button.visible = true
-	spawned_test_ui.single_player_button.visible = true
+	if spawned_test_ui:
+		spawned_test_ui.listen_server_button.visible = true
+		spawned_test_ui.d_server_button.visible = true
+		spawned_test_ui.client_button.visible = true
+		spawned_test_ui.single_player_button.visible = true
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	if singleplayer:
 		for Spawn in spawn_locations:
@@ -88,6 +93,8 @@ func _input(event):
 
 
 func _on_ip_address_text_changed():
+	if !spawned_test_ui:
+		return
 	if spawned_test_ui.ip_textbox.text == "":
 		ip_address_to_connect = "localhost"
 	else:
@@ -102,20 +109,22 @@ func _on_ip_address_text_changed():
 
 func single_player():
 	singleplayer = true
-	spawned_test_ui.listen_server_button.visible = false
-	spawned_test_ui.d_server_button.visible = false
-	spawned_test_ui.client_button.visible = false
-	spawned_test_ui.single_player_button.visible = false
+	if spawned_test_ui:
+		spawned_test_ui.listen_server_button.visible = false
+		spawned_test_ui.d_server_button.visible = false
+		spawned_test_ui.client_button.visible = false
+		spawned_test_ui.single_player_button.visible = false
 	var p = player_character.instantiate()
 	spawn_locations.pick_random().add_child(p)
 
 
 func start_network(server:bool) -> void:
 	singleplayer = false
-	spawned_test_ui.listen_server_button.visible = false
-	spawned_test_ui.d_server_button.visible = false
-	spawned_test_ui.client_button.visible = false
-	spawned_test_ui.single_player_button.visible = false
+	if spawned_test_ui:
+		spawned_test_ui.listen_server_button.visible = false
+		spawned_test_ui.d_server_button.visible = false
+		spawned_test_ui.client_button.visible = false
+		spawned_test_ui.single_player_button.visible = false
 	var peer = ENetMultiplayerPeer.new()
 	#on server disconnected
 	multiplayer.server_disconnected.connect(self.server_disconnected)

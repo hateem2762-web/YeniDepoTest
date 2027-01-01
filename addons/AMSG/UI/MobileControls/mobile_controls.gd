@@ -6,20 +6,22 @@ extends CanvasLayer
 ##
 ## Each button (see mobile_action_button.gd) has two properties you can
 ## edit in the Inspector:
-##   action_name -> which InputMap action it fires (must match Project
-##                  Settings > Input Map exactly, e.g. "crouch", "sprint")
-##   label_text  -> the text shown on the button
+##   action_name  -> which InputMap action it fires (must match Project
+##                   Settings > Input Map exactly, e.g. "crouch", "fire")
+##   label_text   -> the text shown on the button
+##   button_color -> base tint of the button
 ##
-## Buttons dispatch real InputEventAction events, so no existing PC script
-## (PlayerController.gd, etc.) needs to change - it can't tell the
-## difference between a key press and a touch on these controls.
+## Buttons dispatch real InputEventAction events, so gameplay scripts
+## (PlayerController.gd, etc.) can't tell a touch from a key press.
 ##
 ## Registered as an autoload ("MobileControls") so it's present in every
 ## scene automatically.
 
 ## Force the controls to show even on desktop, useful for quick testing
-## with View > "Emulate Touchscreen".
+## with View > "Emulate Touchscreen" or on a touch-capable laptop.
 @export var force_show := false
+## Toggle off (e.g. on game over) so touches reach the UI instead.
+var gameplay_enabled := true
 
 
 func _ready() -> void:
@@ -32,3 +34,24 @@ func _should_show() -> bool:
 	if force_show:
 		return true
 	return OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()
+
+
+func is_touch_active() -> bool:
+	return visible
+
+
+func set_gameplay_enabled(enabled: bool) -> void:
+	gameplay_enabled = enabled
+	visible = enabled and _should_show()
+	if !visible:
+		_release_all()
+
+
+func _release_all() -> void:
+	for node in get_tree().get_nodes_in_group("mobile_action_buttons"):
+		if node.has_method("force_release"):
+			node.force_release()
+	for node in find_children("*", "MobileVirtualJoystick", true, false):
+		node.force_release()
+	for node in find_children("*", "MobileTouchLook", true, false):
+		node.force_release()
