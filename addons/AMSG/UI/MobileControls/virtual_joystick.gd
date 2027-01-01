@@ -51,7 +51,7 @@ func _style(p: Panel, color: Color, sz: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not is_visible_in_tree():
+	if not visible:
 		return
 
 	if event is InputEventScreenTouch:
