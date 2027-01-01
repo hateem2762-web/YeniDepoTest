@@ -1,0 +1,8 @@
+# Godot 4 cache
+.godot/
+
+# Export output
+*.exe
+*.x86_64
+*.app/
+*.pck
