@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3 uid="uid://mpaxkxn0fdto"]
+[gd_scene load_steps=14 format=3 uid="uid://mpaxkxn0fdto"]
 
 [ext_resource type="Environment" uid="uid://cfsln575lgopi" path="res://AMSG_Examples/Maps/default_env.tres" id="1_7h7du"]
 [ext_resource type="Script" path="res://AMSG_Examples/Maps/LevelManager.gd" id="1_rvsng"]
@@ -6,6 +6,8 @@
 [ext_resource type="Material" uid="uid://bf6te7t23qtp3" path="res://AMSG_Examples/Maps/GridMat.tres" id="3_27oba"]
 [ext_resource type="Script" path="res://addons/AMSG/Interactable/Light/InteractableLight.gd" id="4_kyyln"]
 [ext_resource type="PackedScene" uid="uid://f1hgkwi56ss6" path="res://AMSG_Examples/3DObjects/Apple/Apple.tscn" id="6_aiuj0"]
+
+[ext_resource type="PackedScene" path="res://AMSG_Examples/Zombie/Zombie.tscn" id="9_zombie"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_2afi4"]
 
@@ -291,3 +293,6 @@ use_collision = true
 radius = 2.09949
 radial_segments = 32
 rings = 32
+
+[node name="Zombie" parent="." instance=ExtResource("9_zombie")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9, 1.7, -8)
