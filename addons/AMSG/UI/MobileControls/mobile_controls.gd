@@ -28,6 +28,16 @@ func _ready() -> void:
 	visible = _should_show()
 
 
+## Menu screens call this with false so the overlay does not take their touches.
+func set_active(active: bool) -> void:
+	if not active:
+		for b in get_tree().get_nodes_in_group("mobile_action_buttons"):
+			b.release()
+		$Root/Joystick._reset()
+		$Root/LookPad._touch_index = -1
+	$Root.visible = active
+
+
 func _should_show() -> bool:
 	if force_show:
 		return true

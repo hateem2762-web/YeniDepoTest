@@ -57,6 +57,14 @@ func refresh_style() -> void:
 	_apply_style(touch_index != -1)
 
 
+func release() -> void:
+	if touch_index == -1:
+		return
+	touch_index = -1
+	_send_action(false)
+	_apply_style(false)
+
+
 func _input(event: InputEvent) -> void:
 	if action_name == "" or not is_visible_in_tree():
 		return

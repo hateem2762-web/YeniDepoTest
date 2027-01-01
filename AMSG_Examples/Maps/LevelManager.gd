@@ -36,6 +36,7 @@ func _enter_tree():
 	if enable_testing:
 		spawned_test_ui = testing_ui.instantiate()
 		add_child(spawned_test_ui)
+		MobileControls.set_active(false)
 		spawned_test_ui.listen_server_button.connect("pressed", _on_server_pressed)
 		spawned_test_ui.d_server_button.connect("pressed", _on_d_server_pressed)
 		spawned_test_ui.client_button.connect("pressed", _on_client_pressed)
@@ -64,6 +65,7 @@ func _on_singleplayer_pressed():
 	
 
 func _on_main_menu_pressed():
+	MobileControls.set_active(false)
 	spawned_test_ui.listen_server_button.visible = true
 	spawned_test_ui.d_server_button.visible = true
 	spawned_test_ui.client_button.visible = true
@@ -102,6 +104,7 @@ func _on_ip_address_text_changed():
 
 func single_player():
 	singleplayer = true
+	MobileControls.set_active(true)
 	spawned_test_ui.listen_server_button.visible = false
 	spawned_test_ui.d_server_button.visible = false
 	spawned_test_ui.client_button.visible = false
@@ -112,6 +115,7 @@ func single_player():
 
 func start_network(server:bool) -> void:
 	singleplayer = false
+	MobileControls.set_active(true)
 	spawned_test_ui.listen_server_button.visible = false
 	spawned_test_ui.d_server_button.visible = false
 	spawned_test_ui.client_button.visible = false
