@@ -33,15 +33,9 @@ func _enter_tree():
 	elif "--server" in OS.get_cmdline_args():
 		_on_d_server_pressed()
 	
+	# No test menu: start singleplayer right away (deferred so spawn points are ready).
 	if enable_testing:
-		spawned_test_ui = testing_ui.instantiate()
-		add_child(spawned_test_ui)
-		spawned_test_ui.listen_server_button.connect("pressed", _on_server_pressed)
-		spawned_test_ui.d_server_button.connect("pressed", _on_d_server_pressed)
-		spawned_test_ui.client_button.connect("pressed", _on_client_pressed)
-		spawned_test_ui.single_player_button.connect("pressed", _on_singleplayer_pressed)
-		spawned_test_ui.main_menu_button.connect("pressed", _on_main_menu_pressed)
-		spawned_test_ui.ip_textbox.connect("text_changed", _on_ip_address_text_changed)
+		single_player.call_deferred()
 
 func _on_server_pressed():
 	is_the_server_a_player = true
@@ -64,6 +58,9 @@ func _on_singleplayer_pressed():
 	
 
 func _on_main_menu_pressed():
+	if spawned_test_ui == null:
+		Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+		return
 	spawned_test_ui.listen_server_button.visible = true
 	spawned_test_ui.d_server_button.visible = true
 	spawned_test_ui.client_button.visible = true
@@ -100,22 +97,25 @@ func _on_ip_address_text_changed():
 
 
 
-func single_player():
-	singleplayer = true
+func _hide_menu_buttons() -> void:
+	if spawned_test_ui == null:
+		return
 	spawned_test_ui.listen_server_button.visible = false
 	spawned_test_ui.d_server_button.visible = false
 	spawned_test_ui.client_button.visible = false
 	spawned_test_ui.single_player_button.visible = false
+
+
+func single_player():
+	singleplayer = true
+	_hide_menu_buttons()
 	var p = player_character.instantiate()
 	spawn_locations.pick_random().add_child(p)
 
 
 func start_network(server:bool) -> void:
 	singleplayer = false
-	spawned_test_ui.listen_server_button.visible = false
-	spawned_test_ui.d_server_button.visible = false
-	spawned_test_ui.client_button.visible = false
-	spawned_test_ui.single_player_button.visible = false
+	_hide_menu_buttons()
 	var peer = ENetMultiplayerPeer.new()
 	#on server disconnected
 	multiplayer.server_disconnected.connect(self.server_disconnected)
